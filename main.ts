@@ -39,6 +39,16 @@ function assertGateRules(text: string): void {
   if (!text.trim()) problems.push("entry is only whitespace");
   if (/[\r\n]/.test(text)) problems.push("entry must be a single line");
   if (!/\$\d{2},\d{3}/.test(text)) problems.push("no exact dollar figure");
+  const dollarFigures = text.match(/\$/g) ?? [];
+  if (dollarFigures.length !== 1) {
+    problems.push(`expected one dollar figure, found ${dollarFigures.length}`);
+  }
+  if (!text.includes("Friday, December 18")) {
+    problems.push("the call is not dated to Friday, December 18");
+  }
+  if (/\b(range|between|either|or)\b/i.test(text)) {
+    problems.push("the call hedges instead of naming one level and reason");
+  }
   if (problems.length > 0) {
     throw new Error(`entry failed its own gate: ${problems.join("; ")}`);
   }
